@@ -1,0 +1,41 @@
+enum certificationLevel {
+    STANDARD
+    ADVANCED
+    FELLOW
+}
+
+enum certificationStatus {
+    PENDING
+    APPROVED
+    REJECTED
+}
+
+enum applyProcess {
+    DIRECT
+    ACTIVITY
+}
+
+model Certification {
+    id String @id @default(auto()) @map("_id") @db.ObjectId
+
+    fullName           String
+    jobTitle           String
+    certificationLevel certificationLevel
+    CPDHours           Int
+    phoneNumber        String
+    documents          String[]
+    notes              String?
+
+    certificateId String?             @unique
+    isHidden      Boolean             @default(false)
+    status        certificationStatus @default(PENDING)
+    applyProcess  applyProcess?
+
+    userId String @db.ObjectId
+    user   User   @relation(fields: [userId], references: [id])
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@map("certifications")
+}

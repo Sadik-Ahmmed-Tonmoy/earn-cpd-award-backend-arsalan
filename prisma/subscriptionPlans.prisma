@@ -1,0 +1,89 @@
+enum PlanFor {
+  APPLICANT
+  PROVIDER
+}
+
+enum duration {
+  MONTHLY
+  YEARLY
+}
+
+enum PlanType {
+  SCPD
+  ACPD
+  FCPD
+  STARTER
+  GROWTH
+  SCALE
+  ENTERPRISE
+  ENTERPRISE_PLUS
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  INACTIVE
+  CANCELED
+  PAST_DUE
+}
+
+model SubscriptionPlan {
+  id                String             @id @default(auto()) @map("_id") @db.ObjectId
+  stripeName        String?
+  displayName       String?
+  subTitle          String?
+  CPDHours          Int?
+  monthlyPrice      Float?
+  yearlyPrice       Float?
+  services          String[]
+  planFor           PlanFor
+  planType          PlanType
+  userSubscriptions UserSubscription[]
+
+  monthlyPlanId  String // e.g., "Starter", "Growth"
+  yearlyPlanId   String // e.g., "Starter", "Growth"
+  monthlyPriceId String // Stripe Price ID
+  yearlyPriceId  String // Stripe Price ID
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("subscription_plans")
+}
+
+model UserSubscription {
+  id                   String           @id @default(auto()) @map("_id") @db.ObjectId
+  userId               String           @db.ObjectId
+  user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptionId       String           @db.ObjectId
+  subscription         SubscriptionPlan @relation(fields: [subscriptionId], references: [id])
+  stripePriceId        String // Stripe Price ID
+  price                Float
+  duration             duration
+  stripeSubscriptionId String           @unique
+  subscriptionName     String?
+
+  status             SubscriptionStatus @default(ACTIVE)
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@map("subscriptions")
+}
+
+// model Payment {
+//   id                 String            @id @default(auto()) @map("_id") @db.ObjectId
+//   userId             String            @db.ObjectId
+//   user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+//   subscriptionPlanId String?           @db.ObjectId
+//   subscriptionPlan   SubscriptionPlan? @relation(fields: [subscriptionPlanId], references: [id])
+//   amount             Float
+//   duration           duration
+//   stripePaymentId    String            @unique
+//   status             String // succeeded, failed, pending
+//   createdAt          DateTime          @default(now())
+//   updatedAt          DateTime          @updatedAt
+
+//   @@map("payments")
+// }

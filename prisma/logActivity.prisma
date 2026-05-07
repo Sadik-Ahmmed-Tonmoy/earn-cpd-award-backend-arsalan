@@ -1,0 +1,26 @@
+enum logStatus {
+    PENDING
+    APPROVED
+    REJECTED
+}
+
+model LogActivity {
+    id String @id @default(auto()) @map("_id") @db.ObjectId
+
+    title            String
+    organization     String?
+    activityCategory String?
+    CPDHours         Float?
+    description      String?
+    learningOutcomes String?
+    documents        String[]
+    status           logStatus   @default(PENDING)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    userId String @db.ObjectId
+    user   User   @relation(fields: [userId], references: [id])
+
+    @@map("log_activities")
+}

@@ -1,0 +1,150 @@
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  SUB_ADMIN
+  ACCREDITATION_AGENT
+  USER_PROFILE
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum Provider {
+  EMAIL
+  GOOGLE
+  FACEBOOK
+}
+
+enum OTPPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+model User {
+  id               String     @id @default(auto()) @map("_id") @db.ObjectId
+  email            String     @unique
+  profileImage     String?
+  phoneNumber      String?
+  password         String?
+  provider         Provider   @default(EMAIL)
+  role             UserRole   @default(USER_PROFILE)
+  status           UserStatus @default(ACTIVE)
+  isVerified       Boolean    @default(false)
+  stripeCustomerId String?    @unique
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  OTP              OTP[]
+  isSubscribed     Boolean    @default(false)
+
+  superAdmin         SuperAdmin?
+  admins             Admin?
+  subAdmin           SubAdmin?
+  accreditationAgent AccreditationAgent?
+  userProfile        UserProfile?
+  courses            Course[]
+  certifications     Certification[]
+  logActivities      LogActivity[]
+  cases              Case[]
+  subscription       UserSubscription[]
+
+  @@map("users")
+}
+
+model OTP {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  email     String
+  code      String
+  purpose   OTPPurpose
+  userId    String     @db.ObjectId
+  user      User       @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  createdAt DateTime   @default(now())
+  used      Boolean    @default(false)
+
+  @@map("otps")
+}
+
+model SuperAdmin {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  name String?
+
+  userId    String   @unique @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("super_admins")
+}
+
+model Admin {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  name String?
+
+  userId    String   @unique @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("admins")
+}
+
+model SubAdmin {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  name String?
+
+  userId    String   @unique @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("sub_admins")
+}
+
+model AccreditationAgent {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  organizationName String?
+  contactPerson    String?
+  phoneNumber      String?
+  country          String?
+  website          String?
+  description      String?
+  logo             String?
+  facebookUrl      String?
+  twitterUrl       String?
+  linkedinUrl      String?
+
+  userId    String   @unique @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("accreditation_agents")
+}
+
+model UserProfile {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  firstName           String?
+  lastName            String?
+  country             String?
+  timezone            String?
+  professionalSector  String?
+  specialization      String?
+  jobTitle            String?
+  location            String?
+  professionalSummary String?
+
+  userId    String   @unique @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("user_profiles")
+}

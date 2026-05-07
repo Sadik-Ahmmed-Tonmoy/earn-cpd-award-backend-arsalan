@@ -1,0 +1,30 @@
+enum accreditationLevel {
+  SCPD
+  ACPD
+  FCPD
+}
+
+enum CourseStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Course {
+  id                   String              @id @default(auto()) @map("_id") @db.ObjectId
+  title                String
+  description          String?
+  accreditationLevel   accreditationLevel?
+  location             String?
+  specialties          String[]
+  website              String?
+  facebook             String?
+  linkedin             String?
+  twitter              String?
+  learnersTrainedCount Int
+  status               CourseStatus        @default(INACTIVE)
+  userId               String              @db.ObjectId
+  user                 User                @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
